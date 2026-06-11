@@ -2,30 +2,37 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import axios from "axios";
+import API from "../../lib/api";
 
 export default function SignInPage() {
-  const [loggedIn, setLoggedIn] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [emailAddress, setEmailAddress] = useState("");
   const [password, setPassword] = useState("");
-  const api = axios.create({
-    baseURL: "http://127.0.0.1:4000",
-  });
-  async function signIn() {
+
+  const signIn = async (e) => {
+    e.preventDefault();
+
     try {
-      const status = await api.post("/signin", {
-        name,
+      setLoading(true);
+
+      const response = await API.post("/auth/login", {
         email: emailAddress,
         password: password,
       });
 
-      if (status) {
-        setLoggedIn(true);
+      if (response.data) {
+        localStorage.setItem("token", response.data.token);
+        alert("Login successful");
       }
+
+      setLoading(false);
     } catch (error) {
-      console.error(error);
+      console.log(error);
+      alert("Login failed");
+      setLoading(false);
     }
-  }
+  };
+
   return (
     <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4 text-gray-800">
       <div className="w-full max-w-md bg-white shadow-lg rounded-2xl p-8">
